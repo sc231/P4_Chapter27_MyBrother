@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>第二十七課 我的弟弟｜學習套件</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- SortableJS 拖曳排序庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fef9f0;
+            font-family: '楷體', '標楷體', 'DFKai-SB', '华文楷体', 'KaiTi', 'Microsoft JhengHei', serif;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffffdd;
+            backdrop-filter: blur(3px);
+            border-radius: 40px 40px 20px 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 2px solid #c8e6d9;
+        }
+
+        /* 標題區 */
+        .title-section {
+            background: #d9f0e3;
+            padding: 30px 30px 20px 30px;
+            text-align: center;
+            border-bottom: 5px solid #2d6a4f;
+        }
+
+        .lesson-number {
+            font-size: 1.2rem;
+            background: #fff3e9;
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 50px;
+            color: #2d6a4f;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #2d6a4f;
+            text-shadow: 3px 3px 0 #e0f2e9;
+            letter-spacing: 2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,245,0.8);
+            padding: 12px 32px;
+            border-radius: 80px;
+        }
+
+        h1 i {
+            color: #e9b35f;
+            font-size: 44px;
+        }
+
+        /* 分頁選單 */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #eef4e9;
+            padding: 15px 20px;
+            gap: 10px;
+            border-bottom: 2px solid #b7d3b0;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 2px solid #9dc88e;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-weight: bold;
+            font-family: '楷體', '標楷體', serif;
+            color: #2d6a4f;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            box-shadow: 0 3px 0 #c8e0bc;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn i {
+            font-size: 1.2rem;
+        }
+
+        .tab-btn.active {
+            background: #2d6a4f;
+            color: white;
+            border-color: #1b4d3e;
+            box-shadow: 0 5px 0 #1b4d3e;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn:hover {
+            background: #c8e6d9;
+        }
+
+        /* 分頁內容 */
+        .tab-content {
+            display: none;
+            animation: fade 0.3s ease;
+            padding: 30px 30px 40px 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 區域標題 */
+        .section {
+            margin-bottom: 45px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-left: 15px solid #2d6a4f;
+            padding-left: 20px;
+            background: linear-gradient(to right, #eef7f0, transparent);
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: #2d6a4f;
+        }
+
+        .section-header i {
+            font-size: 28px;
+            color: #2d6a4f;
+        }
+
+        /* 字詞卡片網格 */
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+            justify-content: flex-start;
+        }
+
+        .reading-card, .writing-card {
+            background: #fff9e6;
+            border: 3px solid #9dc88e;
+            border-radius: 30px;
+            padding: 20px 15px;
+            width: 280px;
+            text-align: center;
+            box-shadow: 0 8px 0 #7fa87a;
+            transition: 0.1s;
+        }
+
+        .reading-card:hover, .writing-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0 #6c9467;
+        }
+
+        .hanzi {
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: '楷體', '標楷體', serif;
+            color: #2b5e2f;
+            background: #fef3dd;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            margin-bottom: 12px;
+        }
+
+        .jyutping-box {
+            background: #eef2fb;
+            border-radius: 30px;
+            padding: 5px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .jyutping {
+            font-family: monospace;
+            font-size: 1rem;
+            color: #b45f1a;
+            font-weight: bold;
+        }
+
+        .english-box {
+            background: #f0e7d6;
+            border-radius: 30px;
+            padding: 4px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .english {
+            font-size: 0.9rem;
+            color: #4a5c3c;
+        }
+
+        /* 例句字體放大 */
+        .example-box {
+            background: #fff0dd;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 12px 0;
+            text-align: left;
+            border-left: 5px solid #2d6a4f;
+            font-size: 1.1rem;
+            color: #3e2e23;
+            line-height: 1.55;
+        }
+
+        .example-label {
+            font-size: 0.75rem;
+            color: #2d6a4f;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        /* 圖例放大 */
+        .image-icon {
+            font-size: 4rem;
+            background: #fbe6d9;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 12px auto;
+            border: 3px dashed #9dc88e;
+        }
+
+        .image-icon i {
+            font-size: 4rem;
+        }
+
+        .audio-btn {
+            background: #ffaa8a;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-bottom: 3px solid #b45f4b;
+            transition: 0.1s;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        /* 遊戲卡片區域 */
+        .games-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 32px;
+            padding: 25px 30px;
+            text-align: center;
+            flex: 1;
+            min-width: 250px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: 2px solid #ffcfbb;
+        }
+
+        .game-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #2d6a4f;
+        }
+
+        .game-link {
+            display: inline-block;
+            background: #ffaa8a;
+            color: white;
+            text-decoration: none;
+            padding: 10px 28px;
+            border-radius: 50px;
+            margin-top: 15px;
+            font-weight: bold;
+            border-bottom: 4px solid #b45f4b;
+        }
+
+        /* 練習卡片 */
+        .exercise-card {
+            background: #fef9f5;
+            border-radius: 30px;
+            padding: 20px 25px;
+            box-shadow: 0 5px 15px rgba(45,106,79,0.1);
+            border: 2px solid #c8e0bc;
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #9dc88e;
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .option-btn.correct {
+            background: #a5d0b0;
+            border-color: #2d6a4f;
+            color: #1e532e;
+        }
+
+        .option-btn.wrong {
+            background: #f9cfcf;
+            border-color: #c63e3e;
+        }
+
+        .feedback {
+            background: #faeedb;
+            border-radius: 30px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .feedback.correct {
+            background: #e0f0e0;
+            color: #2d6a4f;
+        }
+
+        .feedback.wrong {
+            background: #ffefef;
+            color: #b13e3e;
+        }
+
+        /* 過渡卡片 */
+        .transition-card {
+            background: #fef9f5;
+            border-radius: 30px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid #ffcfbb;
+        }
+
+        .connector-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .connector {
+            background: #fff2e6;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #2d6a4f;
+        }
+
+        .transition-example {
+            background: #fff7e5;
+            border-radius: 30px;
+            padding: 18px;
+            border-left: 8px solid #2d6a4f;
+            margin: 15px 0;
+            line-height: 1.7;
+        }
+
+        .indent-paragraph {
+            text-indent: 2em;
+            margin-bottom: 10px;
+        }
+
+        /* 拖曳排序 */
+        .sortable-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+        .sortable-item {
+            background: #fff2e9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 50px;
+            cursor: grab;
+            border: 2px solid #9dc88e;
+            transition: 0.2s;
+        }
+        .sortable-item:active { cursor: grabbing; }
+
+        .footer-note {
+            background: #eef4e9;
+            text-align: center;
+            padding: 15px;
+            font-size: 1rem;
+            color: #2d6a4f;
+            border-top: 3px solid #c8e0bc;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* 新增：閱讀理解文章與題目字體放大至 18pt (約 24px) */
+        .reading-passage-large {
+            font-size: 18pt;
+            line-height: 1.6;
+        }
+        .reading-passage-large p {
+            font-size: 18pt;
+            margin-bottom: 0.75rem;
+        }
+        /* 閱讀理解題目字體同樣放大 */
+        .reading-quiz-large .question-text {
+            font-size: 18pt !important;
+        }
+        .reading-quiz-large .options .option-btn {
+            font-size: 16pt;   /* 選項按鈕稍大但不過大，便於點擊 */
+            padding: 8px 18px;
+        }
+        .reading-quiz-large .feedback {
+            font-size: 16pt;
+        }
+
+        @media (max-width: 700px) {
+            .hanzi { font-size: 2rem; }
+            .tab-btn { padding: 6px 14px; font-size: 0.8rem; }
+            .section-header h2 { font-size: 1.6rem; }
+            .image-icon { width: 80px; height: 80px; }
+            .image-icon i { font-size: 3rem; }
+            .example-box { font-size: 1rem; }
+            /* 手機版閱讀字體略減但仍明顯放大 */
+            .reading-passage-large {
+                font-size: 16pt;
+            }
+            .reading-passage-large p {
+                font-size: 16pt;
+            }
+            .reading-quiz-large .question-text {
+                font-size: 16pt !important;
+            }
+            .reading-quiz-large .options .option-btn {
+                font-size: 14pt;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title-section">
+        <div class="lesson-number">📖 第二十七課 · 我的弟弟</div>
+        <h1>
+            <i class="fas fa-child"></i> 
+            我的弟弟
+            <i class="fas fa-heart" style="color:#e07a5f;"></i>
+        </h1>
+    </div>
+
+    <!-- 分頁選單 -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab1"><i class="fas fa-book-open"></i> 詞語學習</button>
+        <button class="tab-btn" data-tab="tab2"><i class="fas fa-gamepad"></i> 網上練習</button>
+        <button class="tab-btn" data-tab="tab3"><i class="fas fa-paintbrush"></i> 描寫手法</button>
+        <button class="tab-btn" data-tab="tab4"><i class="fas fa-link"></i> 段落過渡</button>
+        <button class="tab-btn" data-tab="tab5"><i class="fas fa-star"></i> 課外練習</button>
+    </div>
+
+    <!-- ========= 分頁一：詞語學習 ========= -->
+    <div id="tab1" class="tab-content active">
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-eye"></i>
+                <h2>🔤 認讀詞語</h2>
+            </div>
+            <div class="grid" id="readingGrid"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-pencil-alt"></i>
+                <h2>✍️ 書寫詞語</h2>
+            </div>
+            <div class="grid" id="writingGrid"></div>
+        </div>
+    </div>
+
+    <!-- ========= 分頁二：網上練習 + 詞語運用選擇 ========= -->
+    <div id="tab2" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-gamepad"></i>
+                <h2>🎮 互動遊戲</h2>
+            </div>
+            <div class="games-container">
+                <div class="game-card">
+                    <div class="game-icon">🧩</div>
+                    <div class="game-title">詞語配對</div>
+                    <div>詞語與圖片 / 解釋配對</div>
+                    <a href="https://wordwall.net/resource/111624252" class="game-link" target="_blank">🎯 新分頁開啟遊戲</a>
+                </div>
+                <div class="game-card">
+                    <div class="game-icon">✏️</div>
+                    <div class="game-title">供詞填充</div>
+                    <div>選出正確詞語填入句子</div>
+                    <a href="https://wordwall.net/resource/111625504" class="game-link" target="_blank">🎯 新分頁開啟遊戲</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-language"></i>
+                <h2>📝 詞語運用</h2>
+            </div>
+            <div id="vocabQuiz"></div>
+        </div>
+    </div>
+
+    <!-- ========= 分頁三：描寫手法 ========= -->
+    <div id="tab3" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-paintbrush"></i>
+                <h2>🎨 分辨描寫人物的手法</h2>
+            </div>
+            <div style="background:#fff3e9; border-radius:30px; padding:15px; margin-bottom:20px;">
+                <p><strong>📖 描寫手法小提示：</strong> 外貌描寫（樣子、衣著）、語言描寫（說的話）、行為描寫（動作、表情）</p>
+            </div>
+            <div id="descriptionQuiz"></div>
+        </div>
+    </div>
+
+    <!-- ========= 分頁四：段落過渡 ========= -->
+    <div id="tab4" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-link"></i>
+                <h2>🔗 段落的過渡 · 過渡句</h2>
+            </div>
+            <div class="transition-card">
+                <h3 style="color:#2d6a4f;">📌 什麼是過渡？</h3>
+                <p>過渡是連接段落與段落的橋樑，讓文章更流暢。常見過渡詞：時間順序、第二天、又有一次、記得⋯⋯的時候、然後、最後。</p>
+                <div class="connector-list">
+                    <span class="connector">記得⋯⋯的時候</span>
+                    <span class="connector">第二天</span>
+                    <span class="connector">又有一次</span>
+                    <span class="connector">然後</span>
+                    <span class="connector">最後</span>
+                </div>
+            </div>
+            <div class="transition-card">
+                <h3 style="color:#2d6a4f;">📖 課文中的過渡例子</h3>
+                <div class="transition-example">
+                    <p class="indent-paragraph"><strong>📘 「記得弟弟上小學的前幾天」</strong> —— 引出回憶事件</p>
+                    <p class="indent-paragraph"><strong>📘 「到了第二天」</strong> —— 時間推移</p>
+                    <p class="indent-paragraph"><strong>📘 「又有一次」</strong> —— 另起一件事</p>
+                </div>
+            </div>
+            <div id="transitionQuiz"></div>
+        </div>
+    </div>
+
+    <!-- ========= 分頁五：課外練習 ========= -->
+    <div id="tab5" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-star"></i>
+                <h2>✨ 課外延伸練習</h2>
+            </div>
+            <div class="transition-card">
+                <h3><i class="fas fa-book-open"></i> 閱讀理解 · 我的哥哥</h3>
+                <!-- 將原本的文章區塊加上放大字體的類別，並且內部段落都放大 -->
+                <div class="transition-example reading-passage-large">
+                    <p class="indent-paragraph">我有一個哥哥。他個子高高的，戴着一副黑色眼鏡，看起來很斯文。哥哥很疼愛我，每天放學後都會教我做功課。</p>
+                    <p class="indent-paragraph">記得有一次，我在學校被人欺負，哭着回家。哥哥知道後，溫柔地對我說：「別怕，有我在。」然後，他帶我回學校找老師幫忙。</p>
+                    <p class="indent-paragraph">又有一次，我生病發燒，哥哥整晚沒有睡覺，一直在旁邊照顧我，還給我講故事。我對哥哥說：「哥哥，謝謝你！」他笑着說：「不用謝，這是我應該做的。」</p>
+                    <p class="indent-paragraph">我的哥哥就是這樣溫柔又勇敢。我愛我的哥哥。</p>
+                </div>
+                <!-- 閱讀理解題目區塊增加放大字體類別 -->
+                <div id="readingQuiz" class="reading-quiz-large"></div>
+            </div>
+            <div class="transition-card">
+                <h3><i class="fas fa-sort-amount-down"></i> 句子排序（拖曳排序）</h3>
+                <p>💡 用滑鼠按住句子，上下拖曳排列成通順段落。（順序已打亂，請自行排列）</p>
+                <div id="sortingQuiz"></div>
+                <div style="display:flex; gap:15px; margin-top:15px;">
+                    <button id="checkSortingBtn" style="background:#2d6a4f; color:white;">✅ 檢查答案</button>
+                    <button id="resetSortingBtn" style="background:#e9b35f;">🔄 重設順序</button>
+                </div>
+                <div id="sortingFeedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        四年級中文 · 點擊🔊聆聽粵語發音
+    </div>
+</div>
+
+<script>
+    // ==================== 詞語資料（全部使用課外全新例句） ====================
+    const readingWords = [
+        { word: "酒窩", jyutping: "zau2 wo1", meaning: "dimples", icon: "fa-face-smile", example: "妹妹一笑，臉上露出兩個淺淺的酒窩，非常可愛。" },
+        { word: "叮囑", jyutping: "ding1 zuk1", meaning: "to urge / remind", icon: "fa-comment-dots", example: "爸爸出門前再三叮囑我要記得鎖好門窗。" },
+        { word: "耐煩", jyutping: "noi6 faan4", meaning: "patient", icon: "fa-hourglass-half", example: "老師很有耐煩地解釋這道數學題，直到我完全明白。" }
+    ];
+
+    const writingWords = [
+        { word: "閃耀", jyutping: "sim2 jiu6", meaning: "sparkling", icon: "fa-star", example: "舞台上的燈光閃耀，觀眾都熱烈鼓掌。" },
+        { word: "愛惜", jyutping: "oi3 sik1", meaning: "to cherish", icon: "fa-hand-holding-heart", example: "我們要好好愛惜圖書館的每一本書。" },
+        { word: "友愛", jyutping: "jau5 oi3", meaning: "brotherly love", icon: "fa-handshake", example: "同學之間應該友愛互助，不要吵架。" },
+        { word: "相處", jyutping: "soeng1 cyu2", meaning: "to get along", icon: "fa-puzzle-piece", example: "我和新同桌相處得很愉快，常常一起討論功課。" },
+        { word: "一本正經", jyutping: "jat1 bun2 zing3 ging1", meaning: "in all seriousness", icon: "fa-gavel", example: "弟弟一本正經地對我說：「長大後我要當警察！」" },
+        { word: "視覺", jyutping: "si6 gok3", meaning: "visual", icon: "fa-eye", example: "這幅畫的色彩搭配很和諧，給人舒適的視覺感受。" },
+        { word: "藝術", jyutping: "ngai6 seot6", meaning: "art", icon: "fa-palette", example: "參觀美術館能培養我們對藝術的興趣。" },
+        { word: "爽快", jyutping: "song2 faai3", meaning: "readily", icon: "fa-thumbs-up", example: "班長很爽快地答應幫我搬東西，我非常感謝他。" },
+        { word: "迫不及待", jyutping: "bik1 bat1 kap6 dai6", meaning: "can't wait", icon: "fa-gift", example: "收到生日禮物後，我迫不及待地拆開包裝紙。" },
+        { word: "臉紅耳赤", jyutping: "lim5 hung4 ji5 cek3", meaning: "embarrassed", icon: "fa-temperature-high", example: "被老師點名表揚時，她害羞得臉紅耳赤。" },
+        { word: "率直", jyutping: "seot1 zik6", meaning: "frank", icon: "fa-comment", example: "他個性率直，有話直說，大家都喜歡和他交朋友。" }
+    ];
+
+    function speakCantonese(wordText) {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(wordText);
+        utterance.lang = "zh-HK";
+        utterance.rate = 0.6;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function buildCard(item, type) {
+        const card = document.createElement("div");
+        card.className = type === 'reading' ? "reading-card" : "writing-card";
+        card.innerHTML = `
+            <div class="hanzi">${item.word}</div>
+            <div class="jyutping-box"><i class="fas fa-ear-listen"></i><span class="jyutping">${item.jyutping}</span></div>
+            <div class="english-box"><i class="fas fa-language"></i><span class="english">${item.meaning}</span></div>
+            <div class="example-box"><div class="example-label"><i class="fas fa-file-alt"></i> 例句</div><div>📘 ${item.example}</div></div>
+            <div class="image-icon"><i class="fas ${item.icon}"></i></div>
+            <button class="audio-btn" data-word="${item.word}"><i class="fas fa-volume-up"></i> 粵語發音</button>
+        `;
+        return card;
+    }
+
+    const readingGrid = document.getElementById("readingGrid");
+    readingWords.forEach(w => readingGrid.appendChild(buildCard(w, 'reading')));
+    const writingGrid = document.getElementById("writingGrid");
+    writingWords.forEach(w => writingGrid.appendChild(buildCard(w, 'writing')));
+
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".audio-btn");
+        if (btn && btn.getAttribute("data-word")) speakCantonese(btn.getAttribute("data-word"));
+    });
+
+    // ========== 描寫手法練習題 ==========
+    const descriptionQuestions = [
+        { text: "「他有一道濃濃的眉毛，一雙像小星星般閃耀的眼睛。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 0, explanation: "描寫眉毛眼睛，是外貌描寫。" },
+        { text: "「媽媽，請您放心，我已經長大了。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 1, explanation: "這是說的話，語言描寫。" },
+        { text: "「弟弟聽了，眨着那雙大眼睛，不好意思地搔搔頭。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 2, explanation: "眨眼睛、搔頭是動作，行為描寫。" },
+        { text: "「紅彤彤的臉蛋兒上還有兩個可愛的小酒窩。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 0, explanation: "外貌描寫。" },
+        { text: "「妹妹紮着兩條小辮子，穿着粉紅色的連衣裙。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 0, explanation: "髮型衣著，外貌描寫。" },
+        { text: "「老師走進教室，微笑着說：『同學們，早安！』」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 1, explanation: "老師說的話是語言描寫。" },
+        { text: "「小明興奮地跳了起來，用力地拍着手掌。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 2, explanation: "動作行為。" },
+        { text: "「『對不起，我不是故意的。』他低着頭，小聲地說。」低着頭屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 2, explanation: "低着頭是動作描寫。" },
+        { text: "「爸爸有一張圓圓的臉，笑起來眼睛瞇成一條線。」屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 0, explanation: "外貌描寫。" },
+        { text: "「弟弟一本正經地點點頭，認真地回答。」點點頭屬於？", options: ["外貌描寫", "語言描寫", "行為描寫"], correct: 2, explanation: "動作行為。" }
+    ];
+    function renderDescriptionQuiz() {
+        const container = document.getElementById("descriptionQuiz");
+        container.innerHTML = "";
+        descriptionQuestions.forEach((q, idx) => {
+            const qDiv = document.createElement("div"); qDiv.className = "exercise-card";
+            qDiv.innerHTML = `<div class="question-text"><strong>${idx+1}.</strong> ${q.text}</div><div class="options" id="descOpt${idx}"></div><div id="descFb${idx}"></div>`;
+            container.appendChild(qDiv);
+            const optDiv = document.getElementById(`descOpt${idx}`);
+            q.options.forEach((opt, oidx) => {
+                const btn = document.createElement("button"); btn.textContent = opt; btn.className = "option-btn";
+                btn.onclick = () => {
+                    const isCor = (oidx === q.correct);
+                    const fbDiv = document.getElementById(`descFb${idx}`);
+                    const all = optDiv.querySelectorAll(".option-btn");
+                    all.forEach(b => b.classList.remove("correct","wrong"));
+                    if(isCor) { btn.classList.add("correct"); fbDiv.innerHTML = `<div class="feedback correct">✅ ${q.explanation}</div>`; }
+                    else { btn.classList.add("wrong"); fbDiv.innerHTML = `<div class="feedback wrong">❌ ${q.explanation}</div>`; all[q.correct].classList.add("correct"); }
+                };
+                optDiv.appendChild(btn);
+            });
+        });
+    }
+
+    // 過渡練習
+    const transitionQuestions = [
+        { text: "_________，爸爸給他買了一盒漂亮的彩色筆。", options: ["又有一次","記得弟弟上小學的前幾天","到了第二天"], correct:1, explanation:"「記得⋯⋯的時候」引出回憶。" },
+        { text: "_________，弟弟要上視覺藝術課，就把彩色筆帶到學校去。", options:["記得弟弟上小學的前幾天","又有一次","到了第二天"], correct:2, explanation:"時間推移" },
+        { text: "_________，我和弟弟在家裏做功課，媽媽對我們説外婆病了。", options:["又有一次","記得弟弟上小學的前幾天","到了第二天"], correct:0, explanation:"「又有一次」引出新事件" },
+        { text: "放學後，我回到家裏。_________，我打開書包開始做功課。", options:["首先","然後","最後"], correct:1, explanation:"然後表示承接" },
+        { text: "_________，天空烏雲密佈，_________，大雨嘩啦啦下起來。", options:["首先⋯⋯然後⋯⋯","起初⋯⋯接着⋯⋯","剛才⋯⋯現在⋯⋯"], correct:1, explanation:"起初⋯接着表示順序" },
+        { text: "_________，我學會了騎自行車。現在，我可以騎着車到處玩。", options:["以前","從此以後","很久很久以前"], correct:1, explanation:"從此以後表示轉變" },
+        { text: "_________，我們先去超市買水果。_________，我們再去公園野餐。", options:["首先⋯⋯然後⋯⋯","昨天⋯⋯今天⋯⋯","剛才⋯⋯現在⋯⋯"], correct:0, explanation:"首先然後表示順序" },
+        { text: "_________，天氣很冷，河水結冰。_________，天氣暖和，花兒開了。", options:["夏天⋯⋯冬天⋯⋯","冬天⋯⋯春天⋯⋯","秋天⋯⋯夏天⋯⋯"], correct:1, explanation:"冬去春來時間過渡" }
+    ];
+    function renderTransitionQuiz() {
+        const container = document.getElementById("transitionQuiz");
+        container.innerHTML = "<h3 style='color:#2d6a4f;'><i class='fas fa-puzzle-piece'></i> 過渡詞填空練習</h3>";
+        transitionQuestions.forEach((q, idx) => {
+            const div = document.createElement("div"); div.className = "exercise-card";
+            div.innerHTML = `<div class="question-text"><strong>${idx+1}.</strong> ${q.text}</div><div class="options" id="transOpt${idx}"></div><div id="transFb${idx}"></div>`;
+            container.appendChild(div);
+            const optDiv = document.getElementById(`transOpt${idx}`);
+            q.options.forEach((opt, oidx) => {
+                const btn = document.createElement("button"); btn.textContent = opt; btn.className = "option-btn";
+                btn.onclick = () => {
+                    const isCor = (oidx === q.correct);
+                    const fbDiv = document.getElementById(`transFb${idx}`);
+                    const all = optDiv.querySelectorAll(".option-btn");
+                    all.forEach(b => b.classList.remove("correct","wrong"));
+                    if(isCor) { btn.classList.add("correct"); fbDiv.innerHTML = `<div class="feedback correct">✅ ${q.explanation}</div>`; }
+                    else { btn.classList.add("wrong"); fbDiv.innerHTML = `<div class="feedback wrong">❌ ${q.explanation}</div>`; all[q.correct].classList.add("correct"); }
+                };
+                optDiv.appendChild(btn);
+            });
+        });
+    }
+
+    // 閱讀理解（題目字體放大，樣式已透過CSS .reading-quiz-large 控制）
+    const readingQuestions = [
+        { text: "哥哥的外貌特點？", options:["個子矮矮的，戴着眼鏡","個子高高的，戴着眼鏡","個子高高的，沒戴眼鏡"], correct:1, explanation:"個子高高，戴眼鏡" },
+        { text: "哥哥知道「我」被欺負後做了什麼？", options:["帶我回家","帶我找老師幫忙","叫我別告訴別人"], correct:1, explanation:"帶我回學校找老師" },
+        { text: "「我」生病發燒時哥哥做了什麼？", options:["叫吃藥","整晚照顧還講故事","帶去看醫生"], correct:1, explanation:"整晚照顧講故事" },
+        { text: "哥哥對「我」說了一句什麼溫暖的話？", options:["別怕，有我在","你要堅強","我會幫你報仇"], correct:0, explanation:"別怕，有我在" },
+        { text: "作者認為哥哥是一個怎樣的人？", options:["溫柔又勇敢","嚴肅又兇","調皮貪玩"], correct:0, explanation:"溫柔又勇敢" },
+        { text: "哥哥每天放學後會做什麼？", options:["打球","教我做功課","看電視"], correct:1, explanation:"教我做功課" },
+        { text: "「我」對哥哥說了什麼感謝的話？", options:["哥哥你真棒","哥哥，謝謝你","哥哥我愛你"], correct:1, explanation:"哥哥，謝謝你" }
+    ];
+    function renderReadingQuiz() {
+        const container = document.getElementById("readingQuiz");
+        container.innerHTML = "<h3 style='color:#2d6a4f; font-size:20pt;'><i class='fas fa-question-circle'></i> 閱讀理解題</h3>";
+        readingQuestions.forEach((q, idx) => {
+            const div = document.createElement("div"); div.className = "exercise-card";
+            div.innerHTML = `<div class="question-text" style="font-size:18pt;"><strong>${idx+1}.</strong> ${q.text}</div><div class="options" id="readOpt${idx}"></div><div id="readFb${idx}"></div>`;
+            container.appendChild(div);
+            const optDiv = document.getElementById(`readOpt${idx}`);
+            q.options.forEach((opt, oidx) => {
+                const btn = document.createElement("button"); btn.textContent = opt; btn.className = "option-btn";
+                btn.style.fontSize = "16pt";
+                btn.onclick = () => {
+                    const isCor = (oidx === q.correct);
+                    const fbDiv = document.getElementById(`readFb${idx}`);
+                    const all = optDiv.querySelectorAll(".option-btn");
+                    all.forEach(b => b.classList.remove("correct","wrong"));
+                    if(isCor) { btn.classList.add("correct"); fbDiv.innerHTML = `<div class="feedback correct" style="font-size:16pt;">✅ ${q.explanation}</div>`; }
+                    else { btn.classList.add("wrong"); fbDiv.innerHTML = `<div class="feedback wrong" style="font-size:16pt;">❌ ${q.explanation}</div>`; all[q.correct].classList.add("correct"); }
+                };
+                optDiv.appendChild(btn);
+            });
+        });
+    }
+
+    // 詞語運用
+    const vocabQuestions = [
+        { text: "「像星星一樣發光」的意思？", options:["愛惜","閃耀","友愛"], correct:1, explanation:"閃耀" },
+        { text: "形容「毫不猶豫、乾脆」？", options:["迫不及待","一本正經","爽快"], correct:2, explanation:"爽快" },
+        { text: "「很著急，不能再等待」？", options:["一本正經","迫不及待","臉紅耳赤"], correct:1, explanation:"迫不及待" },
+        { text: "形容「非常嚴肅認真」？", options:["率直","爽快","一本正經"], correct:2, explanation:"一本正經" },
+        { text: "「珍惜、不浪費」？", options:["閃耀","愛惜","相處"], correct:1, explanation:"愛惜" },
+        { text: "「因為害羞而臉紅」？", options:["臉紅耳赤","迫不及待","爽快"], correct:0, explanation:"臉紅耳赤" },
+        { text: "「直接說出想法」？", options:["友愛","相處","率直"], correct:2, explanation:"率直" },
+        { text: "「人與人交往」？", options:["相處","友愛","叮囑"], correct:0, explanation:"相處" }
+    ];
+    function renderVocabQuiz() {
+        const container = document.getElementById("vocabQuiz");
+        container.innerHTML = "";
+        vocabQuestions.forEach((q, idx) => {
+            const div = document.createElement("div"); div.className = "exercise-card";
+            div.innerHTML = `<div class="question-text"><strong>${idx+1}.</strong> ${q.text}</div><div class="options" id="vocOpt${idx}"></div><div id="vocFb${idx}"></div>`;
+            container.appendChild(div);
+            const optDiv = document.getElementById(`vocOpt${idx}`);
+            q.options.forEach((opt, oidx) => {
+                const btn = document.createElement("button"); btn.textContent = opt; btn.className = "option-btn";
+                btn.onclick = () => {
+                    const isCor = (oidx === q.correct);
+                    const fbDiv = document.getElementById(`vocFb${idx}`);
+                    const all = optDiv.querySelectorAll(".option-btn");
+                    all.forEach(b => b.classList.remove("correct","wrong"));
+                    if(isCor) { btn.classList.add("correct"); fbDiv.innerHTML = `<div class="feedback correct">✅ ${q.explanation}</div>`; }
+                    else { btn.classList.add("wrong"); fbDiv.innerHTML = `<div class="feedback wrong">❌ ${q.explanation}</div>`; all[q.correct].classList.add("correct"); }
+                };
+                optDiv.appendChild(btn);
+            });
+        });
+    }
+
+    // ==================== 句子排序（初始為隨機順序） ====================
+    const correctSentencesOrder = [
+        "哥哥戴着一副黑色眼鏡，看起來很斯文。",
+        "我在學校被人欺負，哭着回家。",
+        "哥哥帶我回學校找老師幫忙。",
+        "哥哥照顧生病發燒的我。",
+        "我的哥哥既温柔又勇敢，我愛我的哥哥。"
+    ];
+    
+    let currentOrder = [];
+    let sortable = null;
+    
+    function shuffleArray(arr) {
+        const shuffled = [...arr];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+    
+    function renderSortingQuiz() {
+        const container = document.getElementById("sortingQuiz");
+        currentOrder = shuffleArray([...correctSentencesOrder]);
+        container.innerHTML = `
+            <ul class="sortable-list" id="sortableList">
+                ${currentOrder.map((sentence, idx) => `<li class="sortable-item" data-idx="${idx}">${idx + 1}. ${sentence}</li>`).join('')}
+            </ul>
+        `;
+        
+        const list = document.getElementById("sortableList");
+        if (sortable) sortable.destroy();
+        sortable = new Sortable(list, {
+            animation: 300,
+            handle: '.sortable-item',
+            ghostClass: 'dragging',
+            onEnd: function() {
+                const items = document.querySelectorAll('#sortableList .sortable-item');
+                currentOrder = Array.from(items).map(item => item.textContent.replace(/^\d+\.\s*/, ''));
+                items.forEach((item, newIdx) => {
+                    item.innerHTML = `${newIdx + 1}. ${currentOrder[newIdx]}`;
+                });
+            }
+        });
+    }
+    
+    function checkSortingOrder() {
+        const feedbackDiv = document.getElementById("sortingFeedback");
+        let isCorrect = true;
+        for (let i = 0; i < currentOrder.length; i++) {
+            if (currentOrder[i] !== correctSentencesOrder[i]) {
+                isCorrect = false;
+                break;
+            }
+        }
+        
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `<div class="feedback correct">✅ 正確！句子順序是：介紹哥哥外貌 → 被欺負事件 → 哥哥幫忙 → 生病事件 → 總結感受。</div>`;
+        } else {
+            feedbackDiv.innerHTML = `<div class="feedback wrong">❌ 順序不正確。請想想事情發生的先後次序：先介紹外貌，接着是事件，最後總結。再試一次！</div>`;
+        }
+    }
+    
+    function resetSortingOrder() {
+        renderSortingQuiz();
+        document.getElementById("sortingFeedback").innerHTML = "";
+    }
+
+    // 分頁切換
+    function setupTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(target).classList.add('active');
+                btns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+
+    renderDescriptionQuiz();
+    renderTransitionQuiz();
+    renderReadingQuiz();
+    renderVocabQuiz();
+    renderSortingQuiz();
+    setupTabs();
+    document.getElementById("checkSortingBtn")?.addEventListener("click", checkSortingOrder);
+    document.getElementById("resetSortingBtn")?.addEventListener("click", resetSortingOrder);
+    window.addEventListener("beforeunload", ()=> { if(window.speechSynthesis) window.speechSynthesis.cancel(); });
+</script>
+</body>
+</html>
